@@ -1154,6 +1154,9 @@ void psPostRWinit(void)
 	RwVideoMode vm;
 	RwEngineGetVideoModeInfo(&vm, GcurSelVM);
 
+	// AppKit can deliver the fullscreen resize before the first event loop.
+	// The camera is ready now, so accept framebuffer callbacks from startup too.
+	RwInitialised = TRUE;
 	glfwSetFramebufferSizeCallback(PSGLOBAL(window), resizeCB);
 #ifndef IGNORE_MOUSE_KEYBOARD
 #ifndef GET_KEYBOARD_INPUT_FROM_X11
@@ -1213,7 +1216,6 @@ RwBool _psSetVideoMode(RwInt32 subSystem, RwInt32 videoMode)
 	if ( RsEventHandler(rsRWINITIALIZE, &openParams) == rsEVENTERROR )
 		return FALSE;
 
-	RwInitialised = TRUE;
 	useDefault = FALSE;
 	
 	psPostRWinit();

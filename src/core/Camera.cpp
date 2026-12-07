@@ -3965,6 +3965,15 @@ CCamera::UpdateAimingCoors(CVector const &coors)
 	m_cvecAimingTargetCoors = coors;
 }
 
+// Camera-space offset at unit depth, with positive X to the right and Y up.
+CVector2D
+CCamera::Get3rdPersonCrosshairOffset(void) const
+{
+	float angleX = DEGTORAD((m_f3rdPersonCHairMultX-0.5f) * 1.8f * 0.5f * Cams[ActiveCam].FOV * CDraw::GetAspectRatio());
+	float angleY = DEGTORAD((0.5f-m_f3rdPersonCHairMultY) * 1.8f * 0.5f * Cams[ActiveCam].FOV);
+	return CVector2D(Tan(angleX), Tan(angleY));
+}
+
 bool
 CCamera::Find3rdPersonCamTargetVector(float dist, CVector pos, CVector &source, CVector &target)
 {
@@ -3973,12 +3982,11 @@ CCamera::Find3rdPersonCamTargetVector(float dist, CVector pos, CVector &source, 
 		target = dist*Cams[ActiveCam].CamTargetEntity->GetForward() + source;
 		return false;
 	}else{
-		float angleX = DEGTORAD((m_f3rdPersonCHairMultX-0.5f) * 1.8f * 0.5f * Cams[ActiveCam].FOV * CDraw::GetAspectRatio());
-		float angleY = DEGTORAD((0.5f-m_f3rdPersonCHairMultY) * 1.8f * 0.5f * Cams[ActiveCam].FOV);
+		const CVector2D offset = Get3rdPersonCrosshairOffset();
 		source = Cams[ActiveCam].Source;
 		target = Cams[ActiveCam].Front;
-		target += Cams[ActiveCam].Up * Tan(angleY);
-		target += CrossProduct(Cams[ActiveCam].Front, Cams[ActiveCam].Up) * Tan(angleX);
+		target += Cams[ActiveCam].Up * offset.y;
+		target += CrossProduct(Cams[ActiveCam].Front, Cams[ActiveCam].Up) * offset.x;
 		target.Normalise();
 		source += DotProduct(pos - source, target)*target;
 		target = dist*target + source;

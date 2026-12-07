@@ -270,10 +270,15 @@ void CHud::Draw()
 			float fMultBright = SpriteBrightness * 0.03f * (0.25f * fStep + 0.75f);
 			CRect rect;
 			if (DrawCrossHairPC && TheCamera.Cams[TheCamera.ActiveCam].Using3rdPersonMouseCam()) {
+#ifdef ASPECT_RATIO_SCALE
+				// Project through the same view window as the 3D scene.
+				const CVector2D offset = TheCamera.Get3rdPersonCrosshairOffset();
+				const RwV2d &view = *RwCameraGetViewWindow(TheCamera.m_pRwCamera);
+				float f3rdX = SCREEN_WIDTH * 0.5f * (1.0f + offset.x / view.x);
+				float f3rdY = SCREEN_HEIGHT * 0.5f * (1.0f - offset.y / view.y);
+#else
 				float f3rdX = SCREEN_WIDTH * TheCamera.m_f3rdPersonCHairMultX;
 				float f3rdY = SCREEN_HEIGHT * TheCamera.m_f3rdPersonCHairMultY;
-#ifdef ASPECT_RATIO_SCALE
-				f3rdY -= SCREEN_SCALE_Y(2.0f);
 #endif
 				if (playerPed && (WeaponType == WEAPONTYPE_M4 || WeaponType == WEAPONTYPE_RUGER || WeaponType == WEAPONTYPE_M60)) {
 					rect.left = f3rdX - SCREEN_SCALE_X(32.0f * 0.6f);
